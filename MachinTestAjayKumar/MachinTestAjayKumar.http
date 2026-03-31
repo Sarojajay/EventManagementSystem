@@ -1,0 +1,6 @@
+@MachinTestAjayKumar_HostAddress = http://localhost:5029
+
+GET {{MachinTestAjayKumar_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,161 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Event Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body onload="getAllEvents()">
+    <div class="container mt-4">
+        <h3>Event Management System</h3>
+        <hr />
+
+        <input type="hidden" id="hdnEventId" value="0" /> <div class="row">
+            <div class="col-md-6">
+                <label>Event Name</label>
+                <input type="text" id="txtEventName" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label>Organizer</label>
+                <input type="text" id="txtOrganizer" class="form-control" />
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-6">
+                <label>Start Date</label>
+                <input type="datetime-local" id="txtStartDate" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label>End Date</label>
+                <input type="datetime-local" id="txtEndDate" class="form-control" />
+            </div>
+        </div>
+        <div class="mt-2">
+            <label>Description</label>
+            <textarea id="txtDescription" class="form-control" rows="2"></textarea>
+        </div>
+
+        <h4 class="mt-4">Tickets</h4>
+        <button type="button" class="btn btn-primary btn-sm mb-2" onclick="addNewTicket()">+ Add New Ticket</button>
+
+        <table class="table table-bordered align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ticket No</th>
+                    <th>Price</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyTickets"></tbody>
+        </table>
+
+        <button type="button" class="btn btn-dark mt-3 px-4" id="btnSave" onclick="saveFullEvent()">Save Event</button>
+        <button type="button" class="btn btn-secondary mt-3 px-4" onclick="location.reload()">Clear / New</button>
+
+        <hr class="mt-5" />
+        <h3 class="text-primary">All Events List</h3>
+        <table class="table table-striped mt-3">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Event Name</th>
+                    <th>Organizer</th>
+                    <th>Tickets Count</th>
+                    <!--<th>Actions</th>-->
+                </tr>
+            </thead>
+            <tbody id="tbodyAllEvents"></tbody>
+        </table>
+    </div>
+
+    <script>
+        let ticketCount = 0;
+
+        function addNewTicket() {
+            ticketCount++;
+            let row = document.createElement("tr");
+            row.id = "trow" + ticketCount;
+            row.setAttribute("data-is-saved", "false");
+            row.innerHTML = `
+                    <td>${ticketCount}</td>
+                    <td><input type="text" id="tNo${ticketCount}" class="form-control" /></td>
+                    <td><input type="number" id="tPrice${ticketCount}" class="form-control" /></td>
+                    <td>
+                        <button class="btn btn-sm btn-success" onclick="saveRow(${ticketCount})">Save</button>
+                        <button class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Delete</button>
+                    </td>`;
+            document.getElementById("tbodyTickets").prepend(row);
+        }
+
+        function saveRow(id) {
+            let no = document.getElementById("tNo" + id).value;
+            let pr = document.getElementById("tPrice" + id).value;
+            if (!no || !pr) return alert("Fill fields");
+
+            let tr = document.getElementById("trow" + id);
+            tr.setAttribute("data-is-saved", "true");
+            tr.innerHTML = `<td>${id}</td><td class="vNo">${no}</td><td class="vPr">${pr}</td>
+                    <td><button class="btn btn-sm btn-warning" onclick="editRow(${id})">Edit</button></td>`;
+        }
+
+        function editRow(id) {
+            let tr = document.getElementById("trow" + id);
+            let no = tr.querySelector(".vNo").innerText;
+            let pr = tr.querySelector(".vPr").innerText;
+            tr.setAttribute("data-is-saved", "false");
+            tr.innerHTML = `<td>${id}</td>
+                    <td><input type="text" id="tNo${id}" class="form-control" value="${no}" /></td>
+                    <td><input type="number" id="tPrice${id}" class="form-control" value="${pr}" /></td>
+                    <td><button class="btn btn-sm btn-success" onclick="saveRow(${id})">Save</button></td>`;
+        }
+
+        async function saveFullEvent() {
+            let id = document.getElementById("hdnEventId").value;
+            let eventDTO = {
+                id: parseInt(id),
+                eventName: document.getElementById("txtEventName").value,
+                organizer: document.getElementById("txtOrganizer").value,
+                startDate: document.getElementById("txtStartDate").value,
+                endDate: document.getElementById("txtEndDate").value,
+                eventDescription: document.getElementById("txtDescription").value,
+                tickets: []
+            };
+
+            document.querySelectorAll('tr[data-is-saved="true"]').forEach(tr => {
+                eventDTO.tickets.push({
+                    ticketNo: tr.querySelector(".vNo").innerText,
+                    price: parseFloat(tr.querySelector(".vPr").innerText)
+                });
+            });
+
+            let url = id == "0" ? '/api/Event/SaveEvent' : '/api/Event/UpdateEvent';
+            let res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(eventDTO)
+            });
+
+            if (res.ok) { alert("Done!"); getAllEvents(); location.reload(); }
+        }
+
+
+        async function getAllEvents() {
+            var res = await fetch('/api/Event/GetAllEvents');
+            var data = await res.json();
+            var html = "";
+            data.forEach(item => {
+                html += `<tr>
+                        <td>${item.id}</td>
+                        <td>${item.eventName}</td>
+                        <td>${item.organizer}</td>
+                        <td>${item.tickets ? item.tickets.length : 0}</td>
+                        
+                    </tr>`;
+            });
+            document.getElementById("tbodyAllEvents").innerHTML = html;
+        }
+     
+    </script>
+</body>
+</html>

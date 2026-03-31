@@ -1,0 +1,46 @@
+﻿   //<td>
+        //    <button class="btn btn-sm btn-info" onclick="fillForEdit(${item.id})">Edit</button>
+        //    <button class="btn btn-sm btn-danger" onclick="deleteEvent(${item.id})">Delete</button>
+        //</td>
+        //async function fillForEdit(id) {
+        //    let res = await fetch('/api/Event/GetEventById/' + id);
+        //    let item = await res.json();
+
+        //    document.getElementById("hdnEventId").value = item.id;
+        //    document.getElementById("txtEventName").value = item.eventName;
+        //    document.getElementById("txtOrganizer").value = item.organizer;
+        //    document.getElementById("txtDescription").value = item.eventDescription;
+        //    document.getElementById("btnSave").innerText = "Update Event";
+
+        //    let tbody = document.getElementById("tbodyTickets");
+        //    tbody.innerHTML = "";
+        //    item.tickets.forEach((t, index) => {
+        //        ticketCount++;
+        //        let row = document.createElement("tr");
+        //        row.id = "trow" + ticketCount;
+        //        row.setAttribute("data-is-saved", "true");
+        //        row.innerHTML = `<td>${ticketCount}</td><td class="vNo">${t.ticketNo}</td><td class="vPr">${t.price}</td>
+        //                <td><button class="btn btn-sm btn-warning" onclick="editRow(${ticketCount})">Edit</button></td>`;
+        //        tbody.appendChild(row);
+        //    });
+        //}
+
+        //async function deleteEvent(id) {
+        //    if (confirm("Are you sure?")) {
+        //        try {
+        //            const response = await fetch('/api/Event/DeleteEvent/' + id, {
+        //                method: 'DELETE'
+        //            });
+
+        //            if (response.ok) {
+        //                alert("Deleted successfully");
+        //                getAllEvents();
+        //            } else {
+        //                console.error("Server Error:", response.status);
+        //                alert("Error: " + response.status + " (Check if URL is correct)");
+        //            }
+        //        } catch (error) {
+        //            console.error("Network Error:", error);
+        //        }
+        //    }
+        //}
